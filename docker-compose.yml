@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: certminder-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - FRONTEND_URL=http://localhost
+    volumes:
+      - ./backend/prisma:/app/prisma
+      - backend-data:/app/prisma
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: certminder-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
